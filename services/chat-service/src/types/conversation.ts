@@ -9,12 +9,12 @@ export interface Conversation {
 }
 
 export interface CreateConversationInput {
-    title: string | null;
+    title?: string | null;
     participantIds: string[];
 }
 
 export interface ConversationFilter {
-    participantIds: string[];
+    participantIds?: string[];
 }
 
 export type ConversationSummary = Conversation;
