@@ -12,6 +12,7 @@ import {
     conversationIdParamsSchema
 } from '@/validation/share.schema'
 import { getAuthenticateUser } from "@/utils/auth";
+import { get } from "node:http";
 
 const parsedConversation = (params: unknown) => {
     const { id } = conversationIdParamsSchema.parse(params);
@@ -42,6 +43,19 @@ export const listConversationHandler: RequestHandler = asyncHandler(async (req, 
         throw new HttpError(403, 'Unauthorized')
     }
 
-    const conversation = await conversationService.listConversation({ participantIds: user.id});
+    const conversation = await conversationService.listConversation({ participantId: user.id });
     res.status(201).json({ data: conversation})
+})
+
+export const getConversationHandler: RequestHandler = asyncHandler(async (req, res) => {
+    const user = getAuthenticateUser(req);
+    const conversationId = parsedConversation(req.params);
+
+    const conversation = await conversationService.getConversationById(conversationId);
+
+    if(!conversation.participantIds.includes(user.id)) {
+        throw new HttpError(403, 'Unauthorized');
+    }
+
+    res.status(201).json({ data: conversation })
 })

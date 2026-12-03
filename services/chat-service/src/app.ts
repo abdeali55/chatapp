@@ -2,14 +2,24 @@ import express, { type Application } from "express";
 import cors from "cors"
 import helmet from "helmet"
 import { errorHandler } from "@/middleware/error-handler";
-
+import { createInternalAuthMiddleware } from "@chatapp/common";
+import { env } from "./config/env";
+import { registerRoutes } from "./routes";
 
 export const createApp = (): Application => {
     const app = express();
     app.use(helmet())
     app.use(cors({ origin: "http://localhost:5173", credentials: true }))
+
     app.use(express.json())
     app.use(express.urlencoded({ extended: true }))
+    app.use(
+        createInternalAuthMiddleware(env.INTERNAL_API_TOKEN, {
+            exemptPaths: ['/health'],
+        })
+    );
+
+    registerRoutes(app);
 
 
 

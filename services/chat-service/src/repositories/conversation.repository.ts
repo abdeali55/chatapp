@@ -56,9 +56,10 @@ export const conversationRepository = {
     async findSummaries(filter: ConversationFilter): Promise<ConversationSummary[]> {
         const client = await getMongoClient();
         const db = client.db();
+        const query = filter.participantId ? { participantIds: filter.participantId } : {};
         const cursor = db
             .collection(CONVERSATIONS_COLLECTION)
-            .find({ participantIds: filter.participantIds})
+            .find(query)
             .sort({ lastMessageAt: -1, updatedAt: -1});
         const result = await cursor.toArray();
         return result.map((doc) => toConversationSummary(doc));
