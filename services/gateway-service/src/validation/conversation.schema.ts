@@ -9,7 +9,7 @@ export const listConversationQuerySchema = z.object({
     participantId: z.string().uuid().optional()
 });
 
-export const conversationParamsSchema = z.object({
+export const conversationIdParamsSchema = z.object({
     id: z.string().uuid()
 });
 
