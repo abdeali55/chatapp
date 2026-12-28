@@ -9,8 +9,6 @@ import type {
 
 import { conversationCache } from "@/cache/conversation.cache";
 import { conversationRepository } from "@/repositories/conversation.repository";
-import { deserialize } from "mongodb";
-
 
 export const conversationService = {
     async createConversation(input: CreateConversationInput): Promise<Conversation> {
@@ -39,8 +37,6 @@ export const conversationService = {
     async touchConversation(conversationId: string, preview: string): Promise<void> {
         await conversationRepository.touchConversation(conversationId, preview);
         await conversationCache.delete(conversationId);
-    }
-
-
+    },
 }
 

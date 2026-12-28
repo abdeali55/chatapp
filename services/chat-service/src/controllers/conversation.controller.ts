@@ -13,6 +13,8 @@ import {
 } from '@/validation/share.schema'
 import { getAuthenticateUser } from "@/utils/auth";
 import { get } from "node:http";
+import { createMessageBodySchema, listMessageQuerySchema } from "@/validation/message.schema";
+import { messageService } from "@/services/message.service";
 
 const parsedConversation = (params: unknown) => {
     const { id } = conversationIdParamsSchema.parse(params);
@@ -59,3 +61,23 @@ export const getConversationHandler: RequestHandler = asyncHandler(async (req, r
 
     res.status(201).json({ data: conversation })
 })
+
+export const createMessageHandler: RequestHandler = asyncHandler(async (req , res) => {
+    const user = getAuthenticateUser(req);
+    const conversationId = parsedConversation(req.params);
+    const payload = createMessageBodySchema.parse(req.body);
+    const message = await messageService.createMessage(conversationId, user.id, payload.body);
+    res.status(201).json({ data: message });
+});
+
+export const listMessageHandler: RequestHandler = asyncHandler(async (req , res) => {
+    const user = getAuthenticateUser(req);
+    const conversationId = parsedConversation(req.params);
+    const query = listMessageQuerySchema.parse(req.query);
+    const after = query.after ? new Date(query.after) : undefined;
+    const message = await messageService.listMessage(conversationId, user.id, {
+        limit: query.limit,
+        after,
+    });
+    res.json({ data: message })
+});

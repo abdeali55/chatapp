@@ -123,5 +123,42 @@ export const chatProxyService = {
         }
     },
 
+    async createMessage(
+        conversationId: string,
+        userId: string,
+        payload: CreateMessagePayload,
+    ): Promise<MessageDto> {
+        try {
+            const response = await client.post<MessageResponse>(
+                `/conversations/${conversationId}/message`,
+                payload,
+                {
+                    headers: { [USER_ID_HEADER]: userId },
+                },
+            );
+            return response.data.data;
+        } catch (error) {
+            return handleAxiosError(error);
+        }
+    },
+
+    async listMessage(
+        conversationId: string,
+        userId: string,
+        query: { limit?: number; after?: string },
+    ): Promise<MessageDto[]> {
+        try {
+            const response = await client.get<MessageListResponse>(
+                `/conversations/${conversationId}/message`,
+                {
+                    params: query,
+                    headers: { [USER_ID_HEADER]: userId },
+                },
+            );
+            return response.data.data;
+        } catch (error) {
+            return handleAxiosError(error)
+        }
+    }
     
-}
+};

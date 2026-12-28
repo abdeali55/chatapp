@@ -10,6 +10,7 @@ import {
 import { asyncHandler, HttpError } from "@chatapp/common";
 import { title } from "node:process";
 import { get } from "node:http";
+import { createMessageBodySchema } from "@/validation/message.schema";
 
 export const createConversationHandler: RequestHandler = asyncHandler(async (req, res) => {
     const user = getAuthenticateUser(req);
@@ -51,4 +52,14 @@ export const getConversationHandler: RequestHandler = asyncHandler(async ( req ,
     }
 
     res.json({ data: conversation })
+})
+
+export const createMessageHandler: RequestHandler = asyncHandler(async ( req , res ) => {
+   const user = getAuthenticateUser(req);
+   const { id } = conversationIdParamsSchema.parse(req.params);
+   const payload = createMessageBodySchema.parse(req.body)
+   const message = await chatProxyService.createMessage(id, user.id, {
+    body: payload.body,
+   });
+   res.status(201).json({ data: message });
 })
